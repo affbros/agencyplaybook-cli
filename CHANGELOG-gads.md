@@ -4,6 +4,36 @@ All notable changes to the `apb-gads` CLI binary distribution.
 
 Format inspired by [Keep a Changelog](https://keepachangelog.com/). This file is mirrored to the public repo `affbros/agencyplaybook-cli` (as `CHANGELOG-gads.md`, beside `apb`'s `CHANGELOG.md`) on every `gads-v*` release tag. apb-gads has its own version line (`0.1.x`) and tags (`gads-vX.Y.Z`), independent of `apb`.
 
+## [0.3.9] — 2026-12-07 (Google Ads API v26)
+
+Prepared in-repo; no `gads-v0.3.9` tag is pushed yet (the release waits for the owner).
+
+### Changed
+
+- **API pin v25 → v26.** `config.api_version()` now defaults to `v26`. A `google-ads.yaml` that sets
+  `api_version:` explicitly keeps its value. Google's v26 changes that touch this CLI are one removed
+  field; everything else the CLI reads or writes is unchanged (v25-vs-v26 schema diff and the sandbox
+  sweep — 387 cases, 0 failures — both checked). See `rust/gads/docs/tasks/2026-12-v26-delta.md`.
+- **`playbook conversion-tracking-audit` uses the new enhanced-conversions fields.** v26 removed
+  `customer.conversion_tracking_setting.enhanced_conversions_for_leads_enabled`; the audit now reads
+  `enablement_setting` and `effective_enablement_setting`. `tag_health` swaps the key
+  `enhanced_conversions_for_leads_enabled` (boolean) for `enhanced_conversions_setting` and
+  `enhanced_conversions_effective_setting` (raw enum strings `ON` / `OFF` / `UNSPECIFIED`). The finding
+  `enhanced_conversions_leads_no_terms` keeps its code and now fires when the effective setting is `ON`
+  and `customer_data_terms_accepted` is false; its message reads "Enhanced conversions is ON but
+  customer_data_terms_accepted=false — enhanced data won't be processed."
+  **Script impact:** anything that read `tag_health.enhanced_conversions_for_leads_enabled` must read
+  `tag_health.enhanced_conversions_effective_setting == "ON"` instead.
+- Help text that named v25 for the `ExperimentType` enum (`mutate experiment-create --type`) and the
+  `CallToActionType` check now names v26 or drops the version — both enums are identical in v26. The
+  `invalid_call_to_action` error no longer says "v25".
+
+### Not changed
+
+- No command, flag or gated mutation was added or removed (still 30 groups, 307 commands, 124 gated
+  mutations, 68 playbooks, 24 reports). v26 additions such as `MESSAGE_LEAD` conversions, Search Lift
+  metrics and budget-network settings are not adopted.
+
 ## [0.3.8] — 2026-10-30 (complete PMax plans, full Editor CSV export, plan approval bound to the spec)
 
 ### Fixed
