@@ -12,9 +12,9 @@ Create a custom audience
 |---|---|---|
 | `--account` | `<ACCOUNT>` |  |
 | `--name` | `<NAME>` |  |
-| `--subtype` | `<SUBTYPE>` |  |
+| `--subtype` | `<SUBTYPE>` | Optional — inferred. Without --rule / --engagement-source this is a customer-list audience (CUSTOM; upload rows with `audience users-add`). With --rule / --engagement-source no subtype is sent (Meta v26+ rejects it; Meta labels the audience WEBSITE/ENGAGEMENT itself). Accepted: CUSTOM (no rule), WEBSITE / ENGAGEMENT (with a rule); a contradiction fails |
 | `--description` | `<DESCRIPTION>` |  |
-| `--customer-file-source` | `<CUSTOMER_FILE_SOURCE>` |  |
+| `--customer-file-source` | `<CUSTOMER_FILE_SOURCE>` | Customer-list only. Defaults to USER_PROVIDED_ONLY |
 | `--rule` | `<RULE>` | Raw Meta rule JSON. Mutual-exclusive with --engagement-source flags. Use this path for advanced filters like `video_view_percent >= 50` |
 | `--retention-days` | `<RETENTION_DAYS>` |  |
 | `--engagement-source` | `<ENGAGEMENT_SOURCE>` | Sprint 007: first-class engagement-audience builder. Valid: `page`, `video`, `post`, `event`, `lead_form`, `instagram_profile`. Pairs with --source-id; service builds the Meta rule JSON |
@@ -202,7 +202,7 @@ apb audience share --id <ID> --plan <PATH>
 
 ### `apb audience users-add`
 
-Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally before transmit. Requires `write:audience-data` (Agency+)
+Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally before transmit. Requires `write:audience-data` (Professional+)
 
 **Scope:** `write:audience-data` · **Min tier:** professional · **Write op** (requires `--execute`)
 
@@ -236,7 +236,7 @@ apb audience users-add --execute --id <ID> --schema <SCHEMA>
 
 ### `apb audience users-remove`
 
-Remove hashed PII from a customer-list audience. Same data-file shape as users-add. Requires `write:audience-data` (Agency+)
+Remove hashed PII from a customer-list audience. Same data-file shape as users-add. Requires `write:audience-data` (Professional+)
 
 **Scope:** `write:audience-data` · **Min tier:** professional · **Write op** (requires `--execute`)
 

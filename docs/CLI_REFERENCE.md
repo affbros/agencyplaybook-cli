@@ -1192,14 +1192,30 @@ Get details for a single custom audience.
 ### `audience create` (WRITE)
 
 ```
-apb audience create --name <name> --subtype <CUSTOM|WEBSITE|ENGAGEMENT|LOOKALIKE> [--description <desc>] [--customer-file-source <source>] [--rule <json>] [--retention-days <days>] [--engagement-source <type> --source-id <id>] [--value-based] [--prefill] [--opt-out-link <url>] [--execute] [--json]
+apb audience create --name <name> [--subtype <CUSTOM|WEBSITE|ENGAGEMENT>] [--description <desc>] [--customer-file-source <source>] [--rule <json>] [--retention-days <days>] [--engagement-source <type> --source-id <id>] [--value-based] [--prefill] [--opt-out-link <url>] [--execute] [--json]
 ```
 
-Create a custom audience. Subtype determines the audience source.
+Create a custom audience. **`--subtype` is optional and inferred** (apb 0.6.3+ — Meta Graph v26/v27 rejects `subtype` on rule-based audiences and requires `CUSTOM` + `customer_file_source` on customer lists):
+
+| You pass | Audience kind | Body sent to Meta |
+|---|---|---|
+| neither `--rule` nor `--engagement-source` | customer list | `subtype=CUSTOM` + `customer_file_source` (default `USER_PROVIDED_ONLY`); add rows with `audience users-add` |
+| `--rule <json>` (pixel/website, video, …) | rule-based | **no `subtype`** — Meta v26+ rejects it on rule-based audiences and labels the audience WEBSITE/ENGAGEMENT itself |
+| `--engagement-source <type> --source-id <id>` | rule-based (engagement) | **no `subtype`**; apb builds the rule |
+
+An explicit `--subtype` is checked, never silently overridden: `CUSTOM` with `--rule`/`--engagement-source`, `WEBSITE`/`ENGAGEMENT` without one, `--customer-file-source` with a rule, `LOOKALIKE` (use `audience create-lookalike`) or an unknown value fails before any request, naming both sides. `--subtype WEBSITE`/`ENGAGEMENT` together with a rule is accepted (and not sent). The dry run (no `--execute`) prints the exact body under `would_create` plus `audience_kind`.
+
+```bash
+# Customer list (then upload a CSV with `audience users-add`)
+apb audience create --name "Customers 2026" --description "CRM export" --execute
+
+# Website (pixel) audience — no --subtype
+apb audience create --name "Site visitors 30d" --rule '{"inclusions":{"operator":"or","rules":[{"event_sources":[{"id":"1234567890","type":"pixel"}],"retention_seconds":2592000,"filter":{"operator":"and","filters":[{"field":"url","operator":"i_contains","value":"/"}]}}]}}' --execute
+```
 
 **Value-based audiences:** `--value-based` sets `is_value_based=true` so Meta can build a value-based lookalike from an uploaded value column. Upload the value with `audience users-add` using the `LTV` or `VALUE` schema code (numeric, sent unhashed) alongside an identifier column, e.g. `--schema EMAIL,LTV`.
 
-**Sprint 007 — Engagement-audience first-class flags**: when `--subtype ENGAGEMENT`, you can either:
+**Sprint 007 — Engagement-audience first-class flags**: for an engagement audience, you can either:
 - **Pass `--rule <JSON>`** with the full Meta rule shape — for advanced filters like `video_view_percent >= 50`. Power-user path.
 - **Pass `--engagement-source <type> --source-id <id> [--retention-days <n>]`** — service builds the rule JSON for the common cases.
 
@@ -1219,15 +1235,15 @@ The two paths are mutually exclusive; specifying both errors out.
 **Examples:**
 ```bash
 # Page engagers in last 90 days
-apb audience create --name "Page Engagers 90d" --subtype ENGAGEMENT \
-    --engagement-source page --source-id 190237667516138 --retention-days 90 --execute
+apb audience create --name "Page Engagers 90d" \
+    --engagement-source page --source-id 1234567890 --retention-days 90 --execute
 
 # People who watched a specific video
-apb audience create --name "Video Viewers" --subtype ENGAGEMENT \
+apb audience create --name "Video Viewers" \
     --engagement-source video --source-id 444555666 --execute
 
 # Advanced: people who watched ≥50% of the video (use --rule directly)
-apb audience create --name "Engaged Viewers" --subtype ENGAGEMENT --rule '{
+apb audience create --name "Engaged Viewers" --rule '{
   "inclusions": {
     "operator": "or",
     "rules": [{
@@ -1248,7 +1264,7 @@ apb audience create --name "Engaged Viewers" --subtype ENGAGEMENT --rule '{
 **Closed-loop with leadgen** (S005 → S007): use a leadgen form ID as the engagement source to retarget people who submitted that form.
 
 ```bash
-apb audience create --name "Lead Form Submitters" --subtype ENGAGEMENT \
+apb audience create --name "Lead Form Submitters" \
     --engagement-source lead_form --source-id 12345678 --retention-days 365 --execute
 ```
 
@@ -1276,7 +1292,7 @@ Create a lookalike audience from a source custom audience. `--country` is **opti
 apb audience share --id <audience_id> --account <act_…|numeric> [--execute] [--json]
 ```
 
-Share a custom audience with another ad account (`POST /{audience_id}/adaccounts`). Both accounts must be in the same Business Manager. Requires `write:audience-data` (Agency+). The `--account` value is normalized to `act_`-prefixed form.
+Share a custom audience with another ad account (`POST /{audience_id}/adaccounts`). Both accounts must be in the same Business Manager. Requires `write:audience-data` (Professional+). The `--account` value is normalized to `act_`-prefixed form.
 
 ### `audience users-add` (WRITE PII — Sprint 006)
 
@@ -1286,11 +1302,11 @@ Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file`
 apb audience users-add --id <audience_id> --schema <CSV> --data-file <path> [--format csv|json] [--skip-header] [--execute] [--json]
 ```
 
-**Required scope**: `write:audience-data` (Agency tier and higher). Distinct from `write:campaigns` because PII upload is gated more carefully than the audience shell creation.
+**Required scope**: `write:audience-data` (Professional tier and higher). Distinct from `write:campaigns` because PII upload is gated more carefully than the audience shell creation.
 
 | Flag | Type | Description |
 |------|------|-------------|
-| `--id` | string | Target audience ID (must be a customer-file-source audience created via `apb audience create --customer-file-source`) |
+| `--id` | string | Target audience ID (must be a customer-list audience — `apb audience create --name …` with no `--rule`/`--engagement-source`) |
 | `--schema` | CSV | Meta field codes — one per data column. Valid: `EMAIL`, `PHONE`, `FN`, `LN`, `DOBY`, `DOBM`, `DOBD`, `GEN`, `CT`, `ST`, `ZIP`, `COUNTRY`, `MADID`, `EXTERN_ID`, `LTV`, `VALUE` (value-based — numeric, sent unhashed) |
 | `--data-file` | path | CSV (default — RFC 4180) or JSON (array of arrays) |
 | `--format` | string | `csv` (default) or `json` |
@@ -3035,7 +3051,7 @@ Requires both `--execute` and `--confirm-destructive`. Terminal — there is no 
 
 URL-rule conversion event primitive — Meta's mechanism for defining custom optimization targets on top of pixel/CAPI events. A custom conversion lets you say "a purchase, but only on /checkout/complete" or "a lead, but only when the URL contains /enterprise/" without modifying the pixel code on your site. Once defined, the conversion ID is referenced as `--promoted-object` on adsets to drive conversion-optimized delivery.
 
-**Required scope**: `read:custom-conversions` (Professional+) for read; `write:custom-conversions` (Agency+) for create/update/delete.
+**Required scope**: `read:custom-conversions` (Professional+) for read; `write:custom-conversions` (Professional+) for create/update/delete.
 
 Custom conversions are **account-scoped** — `apb custom-conversion list` returns conversions for the connected ad account. Each conversion references one pixel as its `event_source_id` (auto-discovered, override with `--event-source-id` for multi-pixel accounts).
 
@@ -3112,7 +3128,7 @@ Lead-generation forms — Meta's inline form system attached to Lead-objective a
 
 **Required scopes** (three-way split):
 - **`read:leadgen`** (Professional+) — read form metadata: list, get
-- **`write:leadgen`** (Agency+) — create forms
+- **`write:leadgen`** (Professional+) — create forms
 - **`read:leadgen:export`** (Agency+) — read lead PII: leads, leads-export
 
 The PII split is intentional. A Professional-tier customer can audit which forms exist and what questions they ask, but cannot pull submission data — that requires Agency or higher. **Lead `field_data` is never written to the JSONL audit log**; the service-layer logging discipline records only `{form_id, since, until, lead_count}`.
@@ -3185,7 +3201,7 @@ apb leadgen leads-export --form-id 12345 \
 
 Value Rules (bid multipliers) — raise or lower the bid for users matching specific criteria (e.g. "bid +20% for iOS users"). A `value_rule_set` is an **account-level** object holding up to 10 rules; each rule applies an `INCREASE`/`DECREASE` of N% to users matching its criteria. Sets attach to an ad set via `adset create --value-rule-set-ids` (Meta's write-only `value_rule_set_ids` param). Limits: ≤10 rules/set, ≤6 sets/account, ≤2 criteria/rule; range +1000% / −90%; first matching rule wins.
 
-**Required scope**: `read:campaigns` for list/show; `write:campaigns` (Agency+) for create/delete.
+**Required scope**: `read:campaigns` for list/show; `write:campaigns` (Professional+) for create/delete.
 
 > **Deletion note:** Meta does not support deleting a value rule set through this API path on all accounts/tokens (returns *"Unsupported delete request"*). `apb value-rule delete` surfaces that error verbatim — if the API rejects it, delete the set in Ads Manager.
 

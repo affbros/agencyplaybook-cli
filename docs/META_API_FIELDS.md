@@ -247,7 +247,7 @@ Complete reference of all Meta Graph API fields, endpoints, and parameters used 
 
 | Field | Description |
 |-------|-------------|
-| `subtype` | `CUSTOM`, `WEBSITE`, `ENGAGEMENT`, `LOOKALIKE` |
+| `subtype` | v26/v27: sent only as `CUSTOM` on customer lists and `LOOKALIKE` on lookalikes. **Omitted on rule-based audiences** (`rule` / engagement source) — Meta returns 2654/1870053 "subtype is not supported" if `WEBSITE` is sent and labels the audience WEBSITE/ENGAGEMENT itself. `apb` infers it (`--subtype` optional). |
 | `customer_file_source` | Defaults `USER_PROVIDED_ONLY` for `CUSTOM` (Meta requires it) |
 | `is_value_based` | `--value-based` — enables a value-based lookalike source |
 | `prefill` | `--prefill` — backfill a WEBSITE/pixel audience from existing data |

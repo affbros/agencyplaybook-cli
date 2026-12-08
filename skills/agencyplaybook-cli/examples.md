@@ -87,12 +87,58 @@ apb campaign get --id @q3
 # 1. Export leads from a form (Page Access Token required)
 apb leadgen leads-export --form-id 1234567890 --output leads.csv
 
-# 2. Hash & upload into a custom audience for retargeting
-apb audience users-add --id 9876543210 --data-file leads.csv --execute
+# 2. Keep only the columns you upload (one CSV column per --schema code, same
+#    order), e.g. just the email column → leads-emails.csv. Then hash & upload:
+apb audience users-add --id 9876543210 --schema EMAIL --data-file leads-emails.csv --execute
 
 # PII discipline: apb logs only {audience_id, schema, row_count, batch_count}.
 # Never the email/phone values.
 ```
+
+## 7b. Upload a customer list (CSV) → lookalike
+
+Customer-list upload is a **CLI job** (there is no MCP tool for it). Prerequisites — check before
+running anything:
+
+- The ad account belongs to a **Meta Business** (else Meta returns `1870050` "ad account must be added to a business").
+- The **Custom Audience Terms** are accepted in Business Settings for that account.
+- SaaS key: `audience create` / `create-lookalike` need `write:campaigns`; `users-add` needs
+  **`write:audience-data`** (both Professional tier and up — see `reference/scopes.md`). BYO-token
+  mode has no scope gate.
+
+```bash
+# 1. Create the customer-list audience. No --subtype needed: without --rule /
+#    --engagement-source apb sends subtype=CUSTOM + customer_file_source=USER_PROVIDED_ONLY.
+#    Run once without --execute to see the exact body, then add --execute.
+apb audience create --name "Customers 2026" --description "CRM export" --execute
+#    → note the new audience id (e.g. 1234567890)
+
+# 2. Upload the CSV. One column per --schema code, in the same order. A first row
+#    that matches the codes (EMAIL,PHONE,FN,LN) is skipped automatically; any other
+#    header row needs --skip-header. Quoted cells are fine (RFC 4180).
+#    list.csv:
+#      EMAIL,PHONE,FN,LN
+#      jane@example.com,+1 555 010 0100,Jane,Doe
+apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv
+#    ↑ dry run: row_count + batch_count, nothing sent. Then:
+apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv --execute
+
+# 3. Check the result: each entry in batches[] carries Meta's num_received and
+#    num_invalid_entries (a failed batch shows an `error` instead — the others still ran).
+#    Matching takes a while; then read the size:
+apb audience get --id 1234567890
+#    approximate_count_lower_bound / _upper_bound. A lookalike needs ~100 matched people.
+
+# 4. Seed a lookalike from it
+apb audience create-lookalike --source 1234567890 --ratio 0.01 --execute
+```
+
+What apb does with the data: values are normalized and **SHA-256 hashed locally** (LTV/VALUE
+columns are numeric and sent unhashed), sent in batches of 10,000 rows, and plaintext never leaves
+the machine or reaches a log — logs carry only `{audience_id, schema, row_count, batch_count}`.
+Rule-based audiences are different: `--rule` / `--engagement-source` make a WEBSITE/ENGAGEMENT
+audience and **no subtype is sent** (Meta v26+ rejects it); a contradictory `--subtype` (e.g.
+`CUSTOM` with `--rule`) fails before anything is sent.
 
 ## 8. Full-stack compose (campaign + adsets + creatives + ads in one shot)
 

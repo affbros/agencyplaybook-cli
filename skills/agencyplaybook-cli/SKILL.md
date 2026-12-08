@@ -14,6 +14,7 @@ This skill packages working knowledge of every `apb` command. Generated on 2026-
 
 - **User asks for a specific command** ("what flags does `apb campaign create` accept?") → open `commands.md` (the domain index), then read `reference/commands/<domain>.md` and quote the relevant section.
 - **User asks "how do I X" workflow** ("how do I dry-run-then-execute a campaign?") → read `examples.md` and adapt the matching canonical example.
+- **User wants to upload a customer list / CSV / email list into a custom audience** ("upload my customer list", "build a lookalike from our CRM") → read `examples.md` § 7b (prerequisites → `audience create` → `audience users-add --data-file` → check size → `create-lookalike`).
 - **User wants step-by-step onboarding** ("set me up with apb") → read `workflows/setup.md`.
 - **User wants automation pattern** ("safe rollout with rollback") → read `workflows/automation.md`.
 - **User wants diagnostic playbook** ("which playbook for low ROAS?") → read `workflows/diagnostics.md`.
@@ -207,9 +208,9 @@ learning status. Full doctrine + when-to-merge/forecast: the in-app
 Before writing a workflow, check the user's tier. Scopes:
 
 - **Starter** (4 scopes): read-only campaigns/reports/coverage/search
-- **Professional** (11): + advanced reports, audiences, pixels, core playbooks, catalogs, custom-conversions, leadgen reads
-- **Agency** (23): + writes (campaigns/budgets/rules/catalogs/custom-conversions/leadgen/audience-data), full playbooks, datasets, lead PII export
-- **Enterprise** (27): + automation, admin sync, split-test, duplicate
+- **Professional** (19): + advanced reports, audiences, pixels, core playbooks, catalogs, custom-conversions, leadgen reads, **and all Meta writes** (campaigns/budgets/rules/catalogs/custom-conversions/leadgen/audience-data)
+- **Agency** (24): + full playbooks, datasets, analytics, market data, lead PII export
+- **Enterprise** (28): + automation, admin sync, split-test, duplicate
 
 If a workflow needs a scope above the user's tier, surface that clearly before writing the command. See `reference/scopes.md` for the full mapping.
 

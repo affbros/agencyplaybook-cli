@@ -841,6 +841,36 @@ wiring can be verified before `--execute`. `adset list` rows also include
 For full manual control, pass Meta's schedule JSON directly with
 `--adset-schedule '<json|file>'` (it overrides `--daypart-hours`).
 
+### Workflow 21: Upload a customer list (CSV) and seed a lookalike
+
+Prerequisites: the ad account belongs to a Meta Business and the Custom Audience Terms are
+accepted in Business Settings; on a SaaS key `audience create` needs `write:campaigns` and
+`users-add` needs `write:audience-data` (both Professional+).
+
+```bash
+# 1. Customer-list audience — no --subtype (inferred: CUSTOM + customer_file_source=USER_PROVIDED_ONLY).
+apb audience create --name "Customers 2026" --description "CRM export"            # dry run: exact body
+apb audience create --name "Customers 2026" --description "CRM export" --execute  # → id, e.g. 1234567890
+
+# 2. Upload the CSV — one column per --schema code, same order. A header row equal to the
+#    codes is skipped automatically (otherwise add --skip-header).
+#    EMAIL,PHONE,FN,LN
+#    jane@example.com,+1 555 010 0100,Jane,Doe
+apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv            # dry run: row/batch counts
+apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv --execute
+
+# 3. Check batches[].result.num_received / num_invalid_entries, wait for matching, then size:
+apb audience get --id 1234567890
+
+# 4. Lookalike (needs ~100 matched people)
+apb audience create-lookalike --source 1234567890 --ratio 0.01 --execute
+```
+
+Values are normalized and SHA-256 hashed locally, sent in 10,000-row batches; plaintext never
+leaves the machine and logs carry only counts. Rule-based audiences (`--rule` /
+`--engagement-source`) send no `subtype` — Meta v26+ rejects it — and a contradictory
+`--subtype` fails before any request.
+
 ### Agency cross-channel portfolio (BYO token, Agency tier)
 
 Run the cross-channel agency portfolio from the CLI — every client ad account
