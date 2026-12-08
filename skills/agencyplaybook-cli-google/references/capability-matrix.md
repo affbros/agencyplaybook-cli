@@ -1,6 +1,6 @@
 # Capability matrix — what's proven, and how to trust a write
 
-A `200` / exit-0 from a mutation is **not** proof the change persisted. Some Google Ads v25 fields
+A `200` / exit-0 from a mutation is **not** proof the change persisted. Some Google Ads v25/v26 fields
 are accepted but silently not applied, write-only, or frozen at create. **Never claim a write
 landed from the response alone — confirm by readback.** This reference tells you how strongly each
 surface has been proven and how to verify the rest yourself.
@@ -32,6 +32,10 @@ surface has been proven and how to verify the rest yourself.
   fastest way to prove *your* payload before writing.
 - **EXECUTE_SANDBOX**: every other execute-mode write lands in the `$1` `Test-ok-to-delete`
   sandbox unless a per-customer profile authorizes the specific op (see `safety-model.md`).
+
+## Google Ads API v26 (pinned 2026-12-07) — what changed
+
+The v26 bump changed one thing this CLI reads and nothing it writes. `Customer.conversion_tracking_setting.enhanced_conversions_for_leads_enabled` was **removed**; `playbook conversion-tracking-audit` now selects `enablement_setting` and `effective_enablement_setting` and reports them in `tag_health` as `enhanced_conversions_setting` / `enhanced_conversions_effective_setting` (strings `ON` / `OFF` / `UNSPECIFIED`). The `enhanced_conversions_leads_no_terms` finding keeps its code and fires when the effective setting is `ON` and `customer_data_terms_accepted` is false. A diff of the v25 and v26 REST schemas found no other removed or retyped field the CLI uses (the five hotel `AdGroupBidModifier` fields v26 renamed are not used here), so every v25 row below carries over to v26. Anything v26 adds (for example `ConversionActionCategory.MESSAGE_LEAD`, Search Lift metrics, budget-network settings) is not adopted by any command yet.
 
 ## Google Ads API v25 (pinned 2026-09-08) — what changed for writes
 

@@ -33,12 +33,26 @@ brain tools (which operate live). Everything here is either a local workspace re
 a budgeted DataForSEO cache refresh — **nothing here ever calls a live Google Ads write API.**
 
 > Surface (verify with `<binary> --help` / `<subcommand> --help` — the binary is the source of
-> truth, never memory): **18 top-level commands, 28 leaf commands total** —
+> truth, never memory): **21 top-level commands, 32 leaf commands total** —
 > `inspect · extract · analyze {regimes,decline,compare,readiness} · intents · audiences · geo ·
-> waste · creative · qs · competitors {add,remove,list,discover,analyze} · market {refresh,status} ·
-> economics · opportunities · opportunity · explain · plan · workspace {status,clear-cache,import} ·
-> auth {test}`. Full parameter tables: the CLI's own generated per-command docs (auto-generated
-> from `--help`, do not hand-edit) and `reference/tool-catalog.md` below.
+> waste · creative · qs · quality · competitors {add,remove,list,discover,analyze,landscape} ·
+> market {refresh,status} · economics · opportunities · opportunity · explain · plan · expand ·
+> report · workspace {status,clear-cache,import} · auth {test}`. Full parameter tables: the CLI's
+> own generated per-command docs (auto-generated from `--help`, do not hand-edit) and
+> `reference/tool-catalog.md` below.
+
+> **When the AgencyPlaybook MCP server is available**, this workbench has TWO fronts: the 10
+> subprocess tools above (`gads_research_inspect` … `gads_research_evidence_get`, one per binary
+> command — see `reference/tool-catalog.md`), and 6 more that call the SaaS API directly instead of
+> spawning the binary yourself: `gads_research_report` (start a SERVER-run of the full battery —
+> the SaaS equivalent of `report`), `gads_research_report_get` (poll it / read a finished report's
+> summary + a link to view it in the web app), `gads_research_competitors_list` (read the tenant's
+> business-wide known-competitors list), `gads_research_competitors_add` / `_remove` (always
+> structured-refuse — that write is session-only in the web app; see `sops/report-to-launch.md`),
+> and `gads_research_build_plan` (the SaaS equivalent of `plan` → `apb-gads recipe build` →
+> import, done server-side). Prefer the server tools when the user is on the SaaS product and
+> doesn't want to wait on a local extract; prefer the CLI/subprocess tools when you're driving an
+> interactive investigation step by step.
 
 **Output contract (every command, frozen):** one JSON document on stdout —
 `{data, evidence, run_id, provenance}` on success, `{data:{status,error:{code,message,details}},
@@ -66,9 +80,10 @@ This skill's own hand-off (`plan <opportunity-id>`) feeds `agencyplaybook-planne
 |---|---|
 | "Profile this account", first time touching a customer, "is there enough history here" | `sops/account-intake.md` — `inspect → extract → analyze readiness` |
 | "Why did CPA/ROAS break", "should we restart X", "what changed around \<date\>" | `sops/decline-investigation.md` |
-| "Find alpha", "what used to work", "hunt for relaunch opportunities", "hand me a spec to test" | `sops/opportunity-hunt.md` — `intents → market refresh → competitors → opportunities → explain → economics scenarios → plan` |
+| "Find alpha", "what used to work", "hunt for relaunch opportunities", "hand me a spec to test" | `sops/opportunity-hunt.md` — `intents → market refresh → competitors [landscape] → expand → opportunities → explain → economics scenarios → plan` |
 | "Mine negative keywords from history", "what's wasting historical spend" | `sops/negative-mining.md` — `waste` |
 | "Which RSA/asset angles won historically", "creative economics forensics" | `sops/creative-forensics.md` — `creative` (paired with `qs` when quality score is implicated) |
+| "Turn this report into a campaign", "build a launch plan from opportunity/theme X", "what would this cost to run" | `sops/report-to-launch.md` — `report` (or the SaaS `gads_research_report`) → build plan → review → approve → execute PAUSED → enable → experiment tracking |
 
 Every SOP assumes `inspect` has already run once for the customer (account intake) so the
 workspace has a data-availability read — if it hasn't, start there regardless of the ask.
@@ -80,7 +95,17 @@ directly instead of resolving them through the SaaS tenant) · `--workspace <DIR
 (default `~/.apb-gads-researcher/<customer_id>/`) · `--pretty` · `--no-color` ·
 `--format {json,text,md}` (json is the contract; text/md are renderings of the same document) ·
 `--output <PATH>` · `--redact` (replace client text with stable placeholders) ·
-`--no-input` (fail instead of prompting) · `-h/--help` · `-V/--version`.
+`--no-input` (fail instead of prompting) ·
+`--planner-customer <ID>` (which Google Ads customer runs the Keyword Planner leg of
+`--with-planner`, when the researched account is disabled/canceled and Keyword Planner needs a
+live, ENABLED customer instead — defaults to `--customer`) · `-h/--help` · `-V/--version`.
+
+Every paid command (`market refresh`, `expand`, `competitors discover|analyze|landscape`, `report`)
+additionally takes `--market-backend {auto,direct,proxy}` (default `auto`): `direct` uses only the
+local `DATAFORSEO_LOGIN`/`DATAFORSEO_PASSWORD` env and never touches the SaaS proxy even with
+`APB_API_KEY` set; `proxy` uses only the SaaS proxy (refuses if `APB_API_KEY` is unset or not
+entitled); `auto` tries the proxy first and falls back to local creds on `not_entitled`. Pick
+`direct` explicitly whenever you want a guarantee the SaaS proxy is never hit for that call.
 
 **`--config` does not make `APB_API_KEY` optional.** `APB_API_KEY` is the entitlement/auth
 credential (it identifies the tenant and its scopes); `--config` only supplies the Google Ads
@@ -103,6 +128,7 @@ workspace directory is keyed by customer id), but never guess it on the first ca
 | Opportunity hunt SOP | `sops/opportunity-hunt.md` |
 | Negative mining SOP | `sops/negative-mining.md` |
 | Creative forensics SOP | `sops/creative-forensics.md` |
+| Report-to-launch SOP (build a plan from a report, then review/approve/execute/track it) | `sops/report-to-launch.md` |
 | Full generated CLI reference (one page per command, always current) | the CLI's own generated per-command docs |
 
 ## Reporting shape

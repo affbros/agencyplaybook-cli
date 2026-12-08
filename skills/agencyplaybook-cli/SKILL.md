@@ -8,7 +8,7 @@ description: |
 
 # AgencyPlaybook CLI Skill
 
-This skill packages working knowledge of every `apb` command. Generated on 2026-09-11 from the live binary — 279 commands across 42 domains.
+This skill packages working knowledge of every `apb` command. Generated on 2026-12-08 from the live binary — 279 commands across 42 domains.
 
 ## Routing
 
@@ -61,7 +61,7 @@ Meta's docs and a `200`/exit-0 are **not** proof a field is live-mutable. Some d
 2. **Layer 2 — `reference/meta-verified-mutability-index.json` (what we OBSERVED).** Same join key. `observed_result ∈ {meta_rejected, accepted_unverified, verified_applied, conditional, unknown}`. **Layer 2 OVERRIDES Layer 1 on conflict** — a doc-says-yes field we observed `meta_rejected` (e.g. budget-type conversion) is reported as rejected, citing the `evidence` token. Absence of a Layer-2 entry means *untested*, not "works."
 3. **Always surface `documented_warnings[]`** (EU DSA, attribution-window limits, character limits, etc.) before the user runs a write.
 4. **Never claim a write persisted from a `200`/exit-0 alone.** Meta accepts some fields without returning them (`accepted_unverified`, e.g. `value_rule_set_ids`). Persistence is proven only by a **readback** — the CLI already does this for ad-set schedules (the `verification` block in the result). When a write target is `accepted_unverified` or `unknown`, run a follow-up `apb <entity> get` and compare the field to the intended value; report `verified` vs "accepted but not confirmable." This *extends* the dry-run-first / exit-code doctrine above — it does not replace it.
-5. **Feed observations back.** When you (or the user) empirically confirm a field's behavior, propose appending a Layer-2 record `{object_name, field, observed_result, graph_api_version: "v25.0", evidence}`. Layer 2 is **append-only** — never rewrite or delete prior observations.
+5. **Feed observations back.** When you (or the user) empirically confirm a field's behavior, propose appending a Layer-2 record `{object_name, field, observed_result, graph_api_version: "v27.0", evidence}`. Layer 2 is **append-only** — never rewrite or delete prior observations.
 
 `reference/meta-node-manifest.json` maps every apb domain to its Meta node (or marks it apb-internal) so you know whether an object even *has* a Meta reference page to reason about.
 

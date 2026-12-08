@@ -1,6 +1,6 @@
 # `apb split-test` — Command Reference
 
-4 commands. Auto-generated from the apb binary on 2026-09-11.
+4 commands. Auto-generated from the apb binary on 2026-12-08.
 
 ### `apb split-test create`
 

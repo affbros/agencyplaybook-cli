@@ -369,7 +369,7 @@ Usage: apb-gads plan campaign pmax [OPTIONS] --campaign-name <CAMPAIGN_NAME> --b
 | `--feed-label <FEED_LABEL>` | Merchant Center feed label (e.g. "US") restricting which products serve. Only meaningful with --merchant-id |
 | `--youtube-video-asset <YOUTUBE_VIDEO_ASSET>` | Existing YOUTUBE_VIDEO asset resource (customers/<id>/assets/<id>), up to 5. Repeatable. Without one Google auto-generates a video (`pmax_no_video`). Create with `mutate asset-create-youtube-video` |
 | `--portrait-marketing-image-asset <PORTRAIT_MARKETING_IMAGE_ASSET>` | Existing portrait (4:5) IMAGE asset resource linked as PORTRAIT_MARKETING_IMAGE, up to 20. Repeatable |
-| `--call-to-action <CALL_TO_ACTION>` | Call to action (v25 CallToActionType, e.g. LEARN_MORE, GET_QUOTE, SIGN_UP, SHOP_NOW). Creates a call-to-action asset linked as CALL_TO_ACTION_SELECTION |
+| `--call-to-action <CALL_TO_ACTION>` | Call to action (CallToActionType, e.g. LEARN_MORE, GET_QUOTE, SIGN_UP, SHOP_NOW). Creates a call-to-action asset linked as CALL_TO_ACTION_SELECTION |
 | `--final-url-expansion <BOOL>` | Final-URL expansion: true \| false. ALWAYS written explicitly into `asset_automation`. Default: true (Google's default, + info warning `final_url_expansion_defaulted_on`); lead-gen: pass `--final-url-expansion false` [possible values: true, false] |
 | `--text-asset-automation <BOOL>` | Text-asset automation: true \| false (omitted = Google's default, opted in on PMax) [possible values: true, false] |
 | `--automated-video-crawl <BOOL>` | Automated video crawl (v25.2): true \| false. Implied true by --video-crawl-url [possible values: true, false] |

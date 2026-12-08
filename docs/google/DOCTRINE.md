@@ -2,7 +2,7 @@
 
 Confidence tags: **[G]** = official Google docs · **[E]** = expert/practitioner
 consensus (PPC Mastery, Optmyzr/Vallaeys, ZATO, SavvyRevenue) · **[LV]** =
-live-verified against the v25 API by this project.
+live-verified against the v25 API by this project. The v25 → v26 bump (2026-12-07) changed none of the facts below: the v26 release notes and a v25-vs-v26 schema diff touch no surface they describe, and the sandbox harness was green on v26.
 
 ## 1. Smart Bidding: "bid adjustments are dead"
 

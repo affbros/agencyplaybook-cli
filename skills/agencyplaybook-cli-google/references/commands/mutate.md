@@ -2578,7 +2578,7 @@ Usage: apb-gads mutate customer-asset-detach [OPTIONS] --asset-id <ASSET_ID> --f
 
 Create a Google Ads experiment (control + treatment arm) on an existing base campaign.
 
-`--type` selects the product/feature the experiment tests. It accepts every value of the Google Ads API v25 `ExperimentType` enum and defaults to `SEARCH_CUSTOM`, which is what this command hardcoded before v25 — so omitting the flag reproduces the previous wire shape exactly.
+`--type` selects the product/feature the experiment tests. It accepts every value of the Google Ads API v26 `ExperimentType` enum (unchanged since v25) and defaults to `SEARCH_CUSTOM`, which is what this command hardcoded before v25 — so omitting the flag reproduces the previous wire shape exactly.
 
 Accepted values (case- and dash-insensitive): DISPLAY_AND_VIDEO_360, AD_VARIATION, YOUTUBE_CUSTOM, DISPLAY_CUSTOM, SEARCH_CUSTOM, DISPLAY_AUTOMATED_BIDDING_STRATEGY, SEARCH_AUTOMATED_BIDDING_STRATEGY, SHOPPING_AUTOMATED_BIDDING_STRATEGY, SMART_MATCHING (deprecated by Google), HOTEL_CUSTOM, OPTIMIZE_ASSETS, ADOPT_AI_MAX, ADOPT_BROAD_MATCH_KEYWORDS, PMAX_REPLACEMENT_SHOPPING, COMPARE_CAMPAIGNS, PMAX_TEXT_CUSTOMIZATION_FINAL_URL_EXPANSION. An unknown value is rejected locally, before any API call, and the error names every accepted value.
 
@@ -2599,7 +2599,7 @@ Usage: apb-gads mutate experiment-create [OPTIONS] --base-campaign-id <BASE_CAMP
 | `--suffix <SUFFIX>` | Suffix appended to treatment campaign name (e.g. '-exp') |
 | `--no-color` | Disable ANSI color in any output this invocation writes (equivalent to NO_COLOR=1). No-op when output is JSON — apb-gads never colors JSON — but every human-readable surface (eprintln progress lines, a future colorized renderer) checks this instead of assuming a TTY, so scripts and CI can pass it unconditionally (sprint-g05c, CONTRACTS.md § 10.4). |
 | `--traffic-split <TRAFFIC_SPLIT>` | 1-99; percent of traffic routed to the treatment arm |
-| `--type <EXPERIMENT_TYPE>` | Google Ads API v25 ExperimentType (default SEARCH_CUSTOM). e.g. ADOPT_AI_MAX, ADOPT_BROAD_MATCH_KEYWORDS, OPTIMIZE_ASSETS, PMAX_REPLACEMENT_SHOPPING, COMPARE_CAMPAIGNS |
+| `--type <EXPERIMENT_TYPE>` | Google Ads API v26 ExperimentType (default SEARCH_CUSTOM). e.g. ADOPT_AI_MAX, ADOPT_BROAD_MATCH_KEYWORDS, OPTIMIZE_ASSETS, PMAX_REPLACEMENT_SHOPPING, COMPARE_CAMPAIGNS |
 | `--treatment-plan <TREATMENT_PLAN>` | Path to a one-or-more-action plan-envelope-v2 JSON file to apply to the TREATMENT campaign once it exists (planning-001 sprint-g09) — e.g. a one-action tCPA-target-change plan tests that change on a traffic split instead of the live campaign. Convention: the plan's actions must target the BASE campaign's resource (customers/<cid>/campaigns/<base-campaign-id>) — apply-time substitutes the resolved treatment-campaign resource for it, since the real treatment campaign id does not exist until the experiment is created. Dry-run previews the substitution; --execute applies it as a SECOND guarded mutate call immediately after the experiment create succeeds. |
 | `--debug` | Print extra operator-facing progress lines to stderr (JSON stdout output is unaffected). Currently used by `plan forecast`'s scenario runner to show inter-call pacing (1 QPS/CID). |
 | `--fonts <FONTS>` | system (default) \| web — font source for any .html plan output this invocation writes (--plan <path>.html, `recipe build`'s plan.html). `web` adds a Google Fonts <link>; `system` stays fully offline-safe. |

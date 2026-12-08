@@ -63,7 +63,7 @@ when the account is trying to grow.
 
 - `agency_capabilities`: `agency_entitled` + `account_scope` decide single vs agency framing;
   `available_tool_groups` is the authoritative callable set; `tier` / `scopes` explain what's
-  unlocked; `api_versions` (Meta v25.0 / Google v24) ground field expectations.
+  unlocked; `api_versions` (Meta v27.0 / Google v26) ground field expectations.
 - `meta_health`: `connected` (backend up) + `token_valid` (key resolved). If `token_valid` is
   false, the key didn't resolve — fix that before costed reads.
 

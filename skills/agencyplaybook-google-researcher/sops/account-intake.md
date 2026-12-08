@@ -34,7 +34,22 @@ research here", "what data do we even have".
                        the user only asked "profile the account" — readiness gates every later
                        recommendation (see the decline-investigation and opportunity-hunt SOPs: a
                        `blocked` verdict there means no relaunch recommendation, full stop).
+
+5. quality             `quality --customer <ID> [--window FROM..TO]` — data-quality detector
+   (optional, but      (outliers, spend gaps, tracking changes, truncated chunks). Run it whenever
+   recommended)        `extract` pulled a long or gappy history, or before trusting any ROAS-facing
+                       number: without `--clean-anomalies` the workspace is untouched and ROAS
+                       sections just carry a warning; `--clean-anomalies --dry-run` previews what
+                       cleaning would do before you commit to it.
 ```
+
+Once intake is done (`inspect`/`extract`/`readiness`, optionally `quality`), a single `report`
+invocation re-runs the whole battery in one shot and renders it as a shareable bundle:
+`report --customer <ID> --target-cpa <$> --out <dir> [--market on|off|cached]
+[--competitors known|known+discovered|off] [--expand on|off] [--clean-anomalies]` — see
+`sops/report-to-launch.md` for what to do with the result. On the SaaS product the equivalent is
+`gads_research_report` (start) + `gads_research_report_get` (poll/read) — no local workspace or
+binary needed on the caller's side.
 
 ## What to report
 

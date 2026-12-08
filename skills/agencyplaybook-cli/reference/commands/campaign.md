@@ -1,6 +1,6 @@
 # `apb campaign` — Command Reference
 
-15 commands. Auto-generated from the apb binary on 2026-09-11.
+15 commands. Auto-generated from the apb binary on 2026-12-08.
 
 ### `apb campaign budget-schedule create`
 

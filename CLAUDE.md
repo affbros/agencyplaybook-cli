@@ -69,7 +69,7 @@ All commands print human-readable tables to stdout by default. Add `--output jso
 
 # Sibling CLI: `apb-gads` (Google Ads)
 
-`apb-gads` is the Google Ads counterpart to `apb` — a **separate binary** for operator-grade Google Ads + Performance Max management (271 commands across 24 domains, Google Ads API v24): reads/reports, 63 diagnostic playbooks, growth-first planning, greenfield Search/PMAX launch, and 116 dry-run-first gated mutations behind a three-gate safety model.
+`apb-gads` is the Google Ads counterpart to `apb` — a **separate binary** for operator-grade Google Ads + Performance Max management (307 commands across 30 groups, Google Ads API v26): reads/reports, 68 diagnostic playbooks, growth-first planning, greenfield Search/PMAX launch, and 124 dry-run-first gated mutations behind a three-gate safety model.
 
 - **Same auth model**: set `APB_API_KEY` (Google Ads is a paid add-on — connect a Google account in the AgencyPlaybook dashboard). The binary defaults to `https://api.agencyplaybook.io`.
 - **Same DRY-RUN-FIRST contract**: every mutation needs `--execute`; there is no bypass flag. Prove wire shapes with `--execute --validate-only` (Google validates server-side, creates nothing). Exit codes: `0` ok · `1` runtime · `2` usage · `3` validation fail.

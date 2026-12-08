@@ -1,6 +1,6 @@
 # apb-gads command index
 
-**307 leaf commands across 30 groups** (Google Ads API v25). Per-group flag references live in
+**307 leaf commands across 30 groups** (Google Ads API v26). Per-group flag references live in
 `references/commands/<group>.md` (generated from the binary — the accurate per-param source). The
 live registry is `apb-gads --help` and `apb-gads playbook list`.
 

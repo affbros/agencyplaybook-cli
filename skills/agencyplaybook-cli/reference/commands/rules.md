@@ -1,6 +1,6 @@
 # `apb rules` — Command Reference
 
-11 commands. Auto-generated from the apb binary on 2026-09-11.
+11 commands. Auto-generated from the apb binary on 2026-12-08.
 
 ### `apb rules create`
 

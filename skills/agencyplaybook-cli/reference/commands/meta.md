@@ -1,6 +1,6 @@
 # `apb meta` — Command Reference
 
-2 commands. Auto-generated from the apb binary on 2026-09-11.
+2 commands. Auto-generated from the apb binary on 2026-12-08.
 
 ### `apb meta cache`
 

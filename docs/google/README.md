@@ -2,7 +2,7 @@
 
 Operator-grade Google Ads + Performance Max management from the command line.
 **307 commands across 30 groups** — 124 gated mutations, 68 diagnostic playbooks, 24 reports —
-every write dry-run by default behind a three-gate safety model. Google Ads API **v25**.
+every write dry-run by default behind a three-gate safety model. Google Ads API **v26**.
 
 `apb-gads` is the Google Ads sibling of `apb` (the Meta CLI). It connects through your
 AgencyPlaybook account (the Google Ads add-on) and is driven by the same `APB_API_KEY`.

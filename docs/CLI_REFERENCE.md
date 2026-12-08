@@ -1265,10 +1265,10 @@ Estimate overlap between two or more custom audiences. Requires at least 2 audie
 ### `audience create-lookalike` (WRITE)
 
 ```
-apb audience create-lookalike --source <audience_id> --country <CC> --ratio <0.01-0.20> [--name <name>] [--starting-ratio <0.01>] [--lookalike-type similarity|reach] [--is-financial-service] [--execute] [--json]
+apb audience create-lookalike --source <audience_id> --ratio <0.01-0.20> [--country <CC>] [--name <name>] [--starting-ratio <0.01>] [--lookalike-type similarity|reach] [--is-financial-service] [--execute] [--json]
 ```
 
-Create a lookalike audience from a source custom audience. Ratio controls similarity (lower = more similar, smaller audience). `--starting-ratio` makes it a *range* (lower bound) with `--ratio` as the upper bound. `--lookalike-type` is `similarity` (default) or `reach`. `--is-financial-service` flags regulated-finance lookalikes.
+Create a lookalike audience from a source custom audience. `--country` is **optional and ignored on Meta v27.0+** — location now comes from the targeting of each ad set that uses the audience; a supplied `--country` is dropped and the output carries a `lookalike_country_ignored` warning (on `META_GRAPH_VERSION=v26.0` it is still sent). The default name is `LAL_{pct}` (e.g. `LAL_1`). Ratio controls similarity (lower = more similar, smaller audience). `--starting-ratio` makes it a *range* (lower bound) with `--ratio` as the upper bound. `--lookalike-type` is `similarity` (default) or `reach`. `--is-financial-service` flags regulated-finance lookalikes.
 
 ### `audience share` (WRITE — Tier 3)
 

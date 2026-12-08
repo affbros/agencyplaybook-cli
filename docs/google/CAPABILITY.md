@@ -1,6 +1,6 @@
 # Capability matrix — what's proven, and how to trust a write
 
-A `200` / exit-0 from a mutation is **not** proof the change persisted. Some Google Ads v25 fields
+A `200` / exit-0 from a mutation is **not** proof the change persisted. Some Google Ads v25/v26 fields
 are accepted but silently not applied, write-only, or frozen at create. **Never claim a write
 landed from the response alone — confirm by readback.** This reference tells you how strongly each
 surface has been proven and how to verify the rest yourself.

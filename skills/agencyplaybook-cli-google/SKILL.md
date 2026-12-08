@@ -1,7 +1,7 @@
 ---
 name: agencyplaybook-cli-google
 description: |
-  AgencyPlaybook Google Ads CLI (`apb-gads`) — operator-grade command-line automation for Google Ads + Performance Max: read/report on accounts; run 68 diagnostic playbooks (account-health, waste-audit, campaign-bid-strategy-audit, pmax-audit, rsa-quality-audit, learning/scaling/turnaround audits); plan growth-first changes and execute them through a dry-run-first three-gate safety model; build greenfield Search & PMAX campaigns end-to-end (research → structure → RSA → validate → launch); manage keywords, negatives, bidding strategies, conversion actions, audiences, assets, and extensions via 124 gated mutations; run raw GAQL; schedule read-only audits. Covers all 307 commands across 30 groups against Google Ads API v25.
+  AgencyPlaybook Google Ads CLI (`apb-gads`) — operator-grade command-line automation for Google Ads + Performance Max: read/report on accounts; run 68 diagnostic playbooks (account-health, waste-audit, campaign-bid-strategy-audit, pmax-audit, rsa-quality-audit, learning/scaling/turnaround audits); plan growth-first changes and execute them through a dry-run-first three-gate safety model; build greenfield Search & PMAX campaigns end-to-end (research → structure → RSA → validate → launch); manage keywords, negatives, bidding strategies, conversion actions, audiences, assets, and extensions via 124 gated mutations; run raw GAQL; schedule read-only audits. Covers all 307 commands across 30 groups against Google Ads API v26.
 
   USE WHEN the user mentions Google Ads, "apb-gads", "gads", "google ads cli", "agencyplaybook google", "apb google", PMAX / Performance Max, RSA / responsive search ads, smart bidding, tCPA / tROAS / target CPA / target ROAS, learning phase, search themes, brand exclusions, negative keywords, keyword planning, conversion value rules, bid adjustments / bid modifiers, account health, waste audit, scaling ad spend, campaign launch, ad-strength / ad rotation, quality score, impression share, dayparting, geo/device performance, GAQL, or wants ANY Google Ads account read, audit, plan, report, or change — even if they don't name the CLI. NOT for Meta/Facebook/Instagram ads (use the agencyplaybook-cli skill) or generic SEO.
 ---
@@ -20,7 +20,7 @@ references below for depth.
 
 > Surface (verify with `apb-gads --help` / `apb-gads playbook list`): 30 groups · 307 leaf
 > commands · 123 `mutate` subcommands · 68 playbooks (6 sections) · 24 reports · Google Ads
-> **API v25**. The runtime is the source of truth — when a doc and the binary disagree, the binary wins.
+> **API v26**. The runtime is the source of truth — when a doc and the binary disagree, the binary wins.
 
 ## Routing — open the right reference for the task
 
@@ -41,7 +41,7 @@ Load `references/` files **as needed** (progressive disclosure — don't read th
 | Operate safely across MULTIPLE client accounts ("set guardrails per client", "run changes across all accounts safely", "did I edit the wrong customer?") | `references/agency-guardrails.md` (two-dial model, per-write right-customer/domain/brand/budget checks, batch review-the-exceptions, override/boundary rules) |
 | Tier/scope/entitlement questions ("why 403?", "what does Agency unlock?") | `references/scopes.md` |
 | Field-level limits (RSA char counts, PMAX assets, bid-modifier ranges) | `references/policy-limits.md` |
-| "Will this write actually stick? is this field mutable in v25?" | `references/capability-matrix.md` |
+| "Will this write actually stick? is this field mutable in v26?" | `references/capability-matrix.md` |
 | CI/CD or agent automation (exit codes, `--validate-only`, JSON, `--output`) | `references/automation.md` |
 | The full command index | `commands.md` |
 
@@ -107,7 +107,7 @@ playbook account-health → playbook campaign-bid-strategy-audit → growth scal
 → (if Search present) playbook rsa-quality-audit
 ```
 
-`campaign-bid-strategy-audit` reads the **authoritative** v25 `bidding_strategy_system_status`
+`campaign-bid-strategy-audit` reads the **authoritative** `bidding_strategy_system_status` (unchanged in v26)
 enum — trust its `learning_now[]` / `growth_blockers[]` / `misconfigured[]` buckets over any
 heuristic. `LEARNING_*` = hands off; `LIMITED_BY_BUDGET`/`LIMITED_BY_DATA` = scale or consolidate;
 `MISCONFIGURED_*` = fix configuration first. Two traps: status is **independent of
@@ -162,7 +162,7 @@ brand-intent group pins the brand headline to `HEADLINE_1`). `plan structure` ta
 a brief may give `copy.by_ad_group` (unlisted groups warn `shared_copy_reused`).
 **PMax launch completeness (0.3.5).** One PMax spec now carries the whole asset group: per asset
 group (or the flat single-group fields) `youtube_video_asset_resources` (<=5),
-`portrait_marketing_image_asset_resources` (<=20, 4:5), `call_to_action` (a v25 `CallToActionType`:
+`portrait_marketing_image_asset_resources` (<=20, 4:5), `call_to_action` (a `CallToActionType`, unchanged in v26:
 LEARN_MORE, GET_QUOTE, APPLY_NOW, SIGN_UP, CONTACT_US, SUBSCRIBE, DOWNLOAD, BOOK_NOW, SHOP_NOW,
 BUY_NOW, DONATE_NOW, ORDER_NOW, PLAY_NOW, SEE_MORE, START_NOW, VISIT_SITE, WATCH_NOW) and asset-group
 tracking (`tracking_url_template`, `final_url_suffix`, `url_custom_parameters`); spec level
@@ -397,7 +397,7 @@ graduation).
 - **JSON is the contract.** Read specific keys with `jq` rather than dumping whole playbook
   envelopes (they carry large raw GAQL arrays). The high-value keys per command are in
   `references/workflows.md`.
-- **Never claim a write persisted from a `200`/exit-0 alone.** Some v25 fields are accepted but
+- **Never claim a write persisted from a `200`/exit-0 alone.** Some v25/v26 fields are accepted but
   silently not applied, write-only, or frozen at create. Before asserting a field changed, check
   `references/capability-matrix.md` (DRY_RUN / SERVER_VALIDATED / LIVE_VERIFIED per surface) and,
   for anything `accepted_unverified`, run a follow-up read (`<entity> get` / `report …` / `gaql`)
@@ -445,7 +445,7 @@ cover it — see `references/scopes.md` for the full matrix and the upgrade path
   residue (`gaql` for non-REMOVED `Test-ok-to-delete*`) before creating, and clean up when done.
 - **When a guard blocks a write, report it — never handcraft a workaround.** There is no bypass
   flag by design.
-- **v25 is pinned** (bumped from v24 on 2026-09-08; v24 stays served by Google until May 2027). Don't assume v26+ fields exist; the CLI rejects out-of-range inputs pre-API. 🔴 The v25 bump is **BREAKING** for customer-acquisition goals — see `references/capability-matrix.md` § Goal migration.
+- **v26 is pinned** (bumped from v25 on 2026-12-07; v25 → v26 removed `enhanced_conversions_for_leads_enabled`, which `playbook conversion-tracking-audit` now reads as `enablement_setting` / `effective_enablement_setting`; v24 → v25 on 2026-09-08 was **BREAKING** for customer-acquisition goals; v24 stays served by Google until May 2027). Don't assume v27+ fields exist; the CLI rejects out-of-range inputs pre-API. See `references/capability-matrix.md` § Google Ads API v26 and § Goal migration.
 
 ## Batch scripts (the watchful eye)
 
@@ -476,7 +476,7 @@ Three cadence tiers plus a shared library:
 | `references/safety-model.md` | Three-gate write model, sandbox/profile policy, capability tiers |
 | `references/scopes.md` | The 7 Google add-on scopes × tier matrix |
 | `references/policy-limits.md` | Field-level limits (RSA / PMAX / extensions / URLs / bid modifiers) |
-| `references/capability-matrix.md` | What v25 supports / what's been verified per mutation surface |
+| `references/capability-matrix.md` | What v26 supports / what's been verified per mutation surface |
 | `references/automation.md` | Exit codes, `--validate-only`, JSON contract, CI/agent patterns, self-hosting |
 | `commands.md` | The 27-group command index |
 | `examples.md` | Numbered canonical workflows (copy-paste, dry-run-first) |

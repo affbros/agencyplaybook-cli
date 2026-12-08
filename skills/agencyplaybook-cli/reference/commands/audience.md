@@ -1,6 +1,6 @@
 # `apb audience` — Command Reference
 
-8 commands. Auto-generated from the apb binary on 2026-09-11.
+8 commands. Auto-generated from the apb binary on 2026-12-08.
 
 ### `apb audience create`
 
@@ -51,7 +51,7 @@ Create a lookalike audience
 | Flag | Value | Description |
 |---|---|---|
 | `--source` | `<SOURCE>` |  |
-| `--country` | `<COUNTRY>` |  |
+| `--country` | `<COUNTRY>` | Optional. Ignored on Meta v27.0+ (location comes from each ad set's targeting; a warning is emitted). Still sent on Graph < v27.0 |
 | `--ratio` | `<RATIO>` |  |
 | `--name` | `<NAME>` |  |
 | `--account` | `<ACCOUNT>` |  |

@@ -1,6 +1,6 @@
 # Getting Started with apb-gads
 
-`apb-gads` is an operator-grade command-line tool for Google Ads + Performance Max — diagnose, report, plan, and safely change accounts from your terminal. It ships **307 commands across 30 groups** (124 gated mutations, 68 diagnostic playbooks, 24 reports) against Google Ads **API v25**. Every response is JSON and every write is dry-run by default.
+`apb-gads` is an operator-grade command-line tool for Google Ads + Performance Max — diagnose, report, plan, and safely change accounts from your terminal. It ships **307 commands across 30 groups** (124 gated mutations, 68 diagnostic playbooks, 24 reports) against Google Ads **API v26**. Every response is JSON and every write is dry-run by default.
 
 > This is the on-ramp. For the exhaustive command/flag enumeration see [`cli-reference/README.md`](cli-reference/README.md); for the write-safety model see [`SAFETY_MODEL.md`](SAFETY_MODEL.md); for tiers/scopes see [`SCOPES_AND_TIERS.md`](SCOPES_AND_TIERS.md). The runtime is always the source of truth — when a doc and the binary disagree, the binary wins.
 

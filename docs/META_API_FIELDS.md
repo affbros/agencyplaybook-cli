@@ -2,6 +2,17 @@
 
 Complete reference of all Meta Graph API fields, endpoints, and parameters used by `apb`.
 
+**Pinned Graph/Marketing API version: `v27.0`** (since `apb` 0.6.2, December 2026; override per process with
+`META_GRAPH_VERSION`). **Rollback:** `META_GRAPH_VERSION=v26.0` — no rebuild needed.
+
+### What changed in v27.0, and how `apb` handles it
+
+| Change | `apb` behaviour |
+|---|---|
+| Lookalike audiences no longer accept `lookalike_spec.country` / `location_spec` on create | `audience create-lookalike --country` is optional and ignored on v27.0+ (a `lookalike_country_ignored` warning is returned); location comes from each ad set's targeting |
+| "Reach more people across other mobile devices" (`targeting_automation.individual_setting.device`) defaults to on for eligible new ad sets | `apb` sends `device: 0` explicitly, so ad-set delivery behaves as on v26.0 |
+| Product extensions may be auto-enabled on creatives | `apb` sets `product_extensions.enroll_status = OPT_OUT` unless you ask for them |
+
 ---
 
 ## Endpoints

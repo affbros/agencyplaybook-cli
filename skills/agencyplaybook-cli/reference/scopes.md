@@ -16,6 +16,7 @@ A command above your tier returns `403 insufficient_scope` (CLI exit 3).
 | `read:datasets` | · | · | ✓ | ✓ | ✓ |
 | `read:leadgen` | · | ✓ | ✓ | ✓ | ✓ |
 | `read:leadgen:export` | · | · | ✓ | ✓ | ✓ |
+| `read:market` *(API-only)* | · | · | ✓ | ✓ | ✓ |
 | `read:pixels` | · | ✓ | ✓ | ✓ | ✓ |
 | `read:playbooks:core` | · | ✓ | ✓ | ✓ | ✓ |
 | `read:playbooks:full` | · | · | ✓ | ✓ | ✓ |
@@ -37,7 +38,7 @@ A command above your tier returns `403 insufficient_scope` (CLI exit 3).
 
 | | Starter | Professional | Agency | Enterprise | Free Enterprise |
 |---|:-:|:-:|:-:|:-:|:-:|
-| **Scopes** | 4 | 19 | 23 | 27 | 27 |
+| **Scopes** | 4 | 19 | 24 | 28 | 28 |
 | **Rate limit (rpm)** | 60 | 300 | 600 | 1000 | 1000 |
 
 `·` = not granted. Scopes marked *(API-only)* gate HTTP-API features that have no `apb` command. Your tier is set by your subscription plan.
