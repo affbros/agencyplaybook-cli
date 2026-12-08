@@ -6,6 +6,17 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This file is
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-12-07 (Meta Graph v27.0)
+
+The Graph/Marketing API default moves **v26.0 → v27.0**. No CLI command or flag was added or removed (279 leaf commands across 42 domains). Roll back with `META_GRAPH_VERSION=v26.0` (no rebuild).
+
+### Changed
+- **Lookalike audiences no longer take a country on v27.0+.** Meta v27.0 rejects `lookalike_spec.country` / `location_spec`, so `apb audience create-lookalike`, `POST /api/v1/audiences/lookalike` and compose `kind=lookalike` omit them. `--country` is now optional: on v27.0+ a supplied value is dropped and the result carries a `lookalike_country_ignored` warning (location comes from each ad set's targeting); on v26.0 it is still sent. The default lookalike name is `LAL_{pct}` (e.g. `LAL_1`).
+- **Graph/Marketing API pinned to `v27.0`** everywhere: the Rust default and the minimal `apb` / `apb-api` configs (previously `v25.0` in the two minimal configs), the Express fallbacks, the MCP discovery constant and the console's version label. `META_GRAPH_VERSION` still overrides.
+
+### Fixed
+- **Two v27.0 default flips are kept off** so ad sets and creatives behave as before: ad sets with `user_device` / `user_os` targeting get `targeting_automation.individual_setting.device = 0` ("reach more people across other mobile devices" opt-out), and every creative body gets `degrees_of_freedom_spec.creative_features_spec.product_extensions.enroll_status = OPT_OUT` (product-extensions opt-out). Both apply on v27.0+ only, cover CLI, API, compose, plan documents and stored-plan apply, and never override a value the caller set explicitly.
+
 ## [0.6.1] — 2026-10-29 (genericized examples)
 
 ### Changed
