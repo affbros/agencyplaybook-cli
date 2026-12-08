@@ -6,6 +6,16 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This file is
 
 ## [Unreleased]
 
+## [0.6.3] — 2026-12-08 (custom audiences on Meta v26/v27)
+
+No CLI command was added or removed (279 leaf commands across 42 domains).
+
+### Fixed
+- **Custom audience create works on Meta Graph v26/v27.** Meta now rejects `subtype` on rule-based audiences and requires `subtype=CUSTOM` + `customer_file_source` on customer lists. `apb audience create`, `POST /api/v1/audiences`, compose `kind=custom|website|engagement` and `apb pixel create-audience` now send `subtype` only for customer lists: `--rule` / `--engagement-source` audiences omit it (Meta labels them WEBSITE/ENGAGEMENT), customer lists send `CUSTOM` + `customer_file_source` (default `USER_PROVIDED_ONLY`, unchanged). `--subtype` (and the API body's `subtype`) is now optional and inferred; a contradictory value — `CUSTOM` with a rule, `WEBSITE`/`ENGAGEMENT` without one, `--customer-file-source` with a rule, `LOOKALIKE` — fails before any request, naming both sides. The dry-run preview's `would_create` is now exactly the body that is sent, plus `audience_kind`. Lookalike creation is unchanged.
+
+### Added
+- **Customer-list (CSV) upload workflow in the `apb` skill** (`examples.md` § 7b): prerequisites, `audience create` → `audience users-add --data-file list.csv` → check size → `create-lookalike`.
+
 ## [0.6.2] — 2026-12-07 (Meta Graph v27.0)
 
 The Graph/Marketing API default moves **v26.0 → v27.0**. No CLI command or flag was added or removed (279 leaf commands across 42 domains). Roll back with `META_GRAPH_VERSION=v26.0` (no rebuild).
