@@ -1,6 +1,6 @@
 # `apb library` — Command Reference
 
-1 commands. Auto-generated from the apb binary on 2026-12-08.
+1 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb library search`
 

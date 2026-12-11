@@ -1,6 +1,6 @@
 # `apb recipe` — Command Reference
 
-3 commands. Auto-generated from the apb binary on 2026-12-08.
+3 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb recipe build`
 

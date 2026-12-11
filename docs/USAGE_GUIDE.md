@@ -859,15 +859,40 @@ apb audience create --name "Customers 2026" --description "CRM export" --execute
 apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv            # dry run: row/batch counts
 apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv --execute
 
-# 3. Check batches[].result.num_received / num_invalid_entries, wait for matching, then size:
+# 3. Check num_received / num_invalid_entries (last batch = Meta's cumulative session total),
+#    wait for matching, then size:
 apb audience get --id 1234567890
 
 # 4. Lookalike (needs ~100 matched people)
 apb audience create-lookalike --source 1234567890 --ratio 0.01 --execute
+
+# 4b. Lookalike RANGES (1-3%, 3-5%) — --starting-ratio implies type custom_ratio
+apb audience create-lookalike --source 1234567890 --starting-ratio 0.01 --ratio 0.03 --name "LAL 1-3%"            # dry run: type custom_ratio
+apb audience create-lookalike --source 1234567890 --starting-ratio 0.01 --ratio 0.03 --name "LAL 1-3%" --execute
+apb audience create-lookalike --source 1234567890 --starting-ratio 0.03 --ratio 0.05 --name "LAL 3-5%" --execute
 ```
 
-Values are normalized and SHA-256 hashed locally, sent in 10,000-row batches; plaintext never
-leaves the machine and logs carry only counts. Rule-based audiences (`--rule` /
+**Already-hashed vendor list** (SHA-256 digests, several phones per person):
+
+```bash
+#    EMAIL_SHA256,PHONE_SHA256,PHONE_SHA256,PHONE_SHA256      ← header auto-skipped
+#    <64-hex>,<64-hex>,,<64-hex>
+apb audience users-add --id 1234567890 --pre-hashed \
+  --schema EMAIL,PHONE,PHONE,PHONE --data-file vendor.csv            # dry run: input/expanded/skipped rows, batches, session plan
+apb audience users-add --id 1234567890 --pre-hashed \
+  --schema EMAIL,PHONE,PHONE,PHONE --data-file vendor.csv --execute
+```
+
+`--pre-hashed` sends the digests unchanged (each must be 64 hex or blank; the hash of the
+empty string counts as blank; a bad cell fails naming only its row and field code). The
+repeated `PHONE` expands each person into one row per (email, phone) pair. Without
+`--pre-hashed`, apb refuses a column that is entirely digests ("looks already
+SHA-256-hashed; pass --pre-hashed") instead of hashing the hashes. Every upload runs in
+one Meta session and stops at the first failed batch (`failed_at_batch`, non-zero exit).
+
+Values are normalized and SHA-256 hashed locally (or, with `--pre-hashed`, validated and sent
+as-is), sent in 10,000-row batches inside one upload session; plaintext never leaves the
+machine and logs carry only counts. Rule-based audiences (`--rule` /
 `--engagement-source`) send no `subtype` — Meta v26+ rejects it — and a contradictory
 `--subtype` fails before any request.
 

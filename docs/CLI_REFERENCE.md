@@ -1281,10 +1281,10 @@ Estimate overlap between two or more custom audiences. Requires at least 2 audie
 ### `audience create-lookalike` (WRITE)
 
 ```
-apb audience create-lookalike --source <audience_id> --ratio <0.01-0.20> [--country <CC>] [--name <name>] [--starting-ratio <0.01>] [--lookalike-type similarity|reach] [--is-financial-service] [--execute] [--json]
+apb audience create-lookalike --source <audience_id> --ratio <0.01-0.20> [--country <CC>] [--name <name>] [--starting-ratio <0.01>] [--lookalike-type similarity|reach|custom_ratio] [--is-financial-service] [--execute] [--json]
 ```
 
-Create a lookalike audience from a source custom audience. `--country` is **optional and ignored on Meta v27.0+** — location now comes from the targeting of each ad set that uses the audience; a supplied `--country` is dropped and the output carries a `lookalike_country_ignored` warning (on `META_GRAPH_VERSION=v26.0` it is still sent). The default name is `LAL_{pct}` (e.g. `LAL_1`). Ratio controls similarity (lower = more similar, smaller audience). `--starting-ratio` makes it a *range* (lower bound) with `--ratio` as the upper bound. `--lookalike-type` is `similarity` (default) or `reach`. `--is-financial-service` flags regulated-finance lookalikes.
+Create a lookalike audience from a source custom audience. `--country` is **optional and ignored on Meta v27.0+** — location now comes from the targeting of each ad set that uses the audience; a supplied `--country` is dropped and the output carries a `lookalike_country_ignored` warning (on `META_GRAPH_VERSION=v26.0` it is still sent). The default name is `LAL_{pct}` (e.g. `LAL_1`). Ratio controls similarity (lower = more similar, smaller audience). `--starting-ratio` makes it a *range* (lower bound) with `--ratio` as the upper bound, e.g. `--starting-ratio 0.01 --ratio 0.03` = 1-3%; it needs `0.01 <= starting-ratio < ratio` (checked before any request) and sends `type: custom_ratio` (Meta v27 rejects a range with any other type, `#2654`). `--lookalike-type` is `similarity` (default), `reach`, or `custom_ratio` (implied by `--starting-ratio`; any other type together with `--starting-ratio` fails naming both). The dry-run preview shows the `type` that will be sent. `--is-financial-service` flags regulated-finance lookalikes.
 
 ### `audience share` (WRITE — Tier 3)
 
@@ -1296,10 +1296,10 @@ Share a custom audience with another ad account (`POST /{audience_id}/adaccounts
 
 ### `audience users-add` (WRITE PII — Sprint 006)
 
-Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally **before transmit** — Meta never receives plaintext.
+Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally **before transmit** — Meta never receives plaintext. With `--pre-hashed` the file already holds SHA-256 digests (e.g. a vendor list) and they are sent unchanged.
 
 ```
-apb audience users-add --id <audience_id> --schema <CSV> --data-file <path> [--format csv|json] [--skip-header] [--execute] [--json]
+apb audience users-add --id <audience_id> --schema <CSV> --data-file <path> [--format csv|json] [--skip-header] [--pre-hashed] [--execute] [--json]
 ```
 
 **Required scope**: `write:audience-data` (Professional tier and higher). Distinct from `write:campaigns` because PII upload is gated more carefully than the audience shell creation.
@@ -1307,10 +1307,11 @@ apb audience users-add --id <audience_id> --schema <CSV> --data-file <path> [--f
 | Flag | Type | Description |
 |------|------|-------------|
 | `--id` | string | Target audience ID (must be a customer-list audience — `apb audience create --name …` with no `--rule`/`--engagement-source`) |
-| `--schema` | CSV | Meta field codes — one per data column. Valid: `EMAIL`, `PHONE`, `FN`, `LN`, `DOBY`, `DOBM`, `DOBD`, `GEN`, `CT`, `ST`, `ZIP`, `COUNTRY`, `MADID`, `EXTERN_ID`, `LTV`, `VALUE` (value-based — numeric, sent unhashed) |
+| `--schema` | CSV | Meta field codes — one per data column. Valid: `EMAIL`, `PHONE`, `FN`, `LN`, `DOBY`, `DOBM`, `DOBD`, `GEN`, `CT`, `ST`, `ZIP`, `COUNTRY`, `MADID`, `EXTERN_ID`, `LTV`, `VALUE` (value-based — numeric, sent unhashed). **ONE** code may repeat (e.g. `EMAIL,PHONE,PHONE,PHONE`) — see *Repeated columns* below |
 | `--data-file` | path | CSV (default — RFC 4180) or JSON (array of arrays) |
 | `--format` | string | `csv` (default) or `json` |
-| `--skip-header` | bool | Skip the first row of CSV. Auto-detected when first row matches schema codes |
+| `--skip-header` | bool | Skip the first row of CSV. Auto-detected when first row matches the schema codes — also in vendor form `<CODE>_SHA256`, `<CODE>_HASH`, `SHA256_<CODE>` (case-insensitive) |
+| `--pre-hashed` | bool | Values are already SHA-256 hex digests: each identifier must be 64 hex chars (case-insensitive, lowercased before send) or blank; the SHA-256 of the empty string counts as blank. Sent unchanged, never re-hashed. `LTV`/`VALUE` pass through as usual. A bad value fails naming the **row number and field code only** |
 
 **Hashing rules** (per Meta's docs, applied locally before SHA-256):
 - `EMAIL`, `FN`, `LN`, `CT`, `ST`, `COUNTRY`, `ZIP`, `MADID`, `EXTERN_ID`: lowercase + trim
@@ -1320,9 +1321,23 @@ apb audience users-add --id <audience_id> --schema <CSV> --data-file <path> [--f
 - `GEN`: first lowercase character (`m` or `f`)
 - `LTV`, `VALUE`: **not hashed** — numeric value passed through verbatim (paired with an identifier column for value-based audiences)
 
-**Batching**: files >10,000 rows split into multiple POSTs (Meta's documented batch limit).
+**Double-hash guard**: without `--pre-hashed`, a column whose every non-blank value is already a 64-hex digest fails with `column N (CODE) looks already SHA-256-hashed; pass --pre-hashed` — the whole column is checked, so a hash-of-hash upload can't happen silently.
 
-**PII discipline**: the audit log records only `{audience_id, schema, row_count, batch_count}` — never the plaintext or hashed values. Documented in `services/audience.rs::users_mutate`.
+**Repeated columns** (multi-value keys): with `--schema EMAIL,PHONE,PHONE,PHONE` each input row expands into one row per distinct non-blank value of the repeated code (the other fields copied); a row whose repeats are all blank yields one row with that field blank. Meta receives the code once (`[EMAIL, PHONE]`). More than one repeated code fails. Works in both modes. Rows whose identifier fields are all blank are dropped and counted (`skipped_rows`).
+
+**Batching + session**: rows go in 10,000-row batches (Meta's documented limit) inside **one Meta upload session** (`session_id`, `batch_seq` 1.., `last_batch_flag` on the final batch, `estimated_num_total`). If a batch fails (after the client's own retries) the upload **stops**: later batches are not sent, the output reports `success: false`, `failed_at_batch` and the batches already sent, and the command exits non-zero.
+
+**Result**: `session_id`, `input_rows`, `expanded_rows`, `skipped_rows`, `batch_count`, `batches_sent`, `num_received` / `num_invalid_entries` (from the **last** batch — inside a session Meta reports the cumulative total, so counts are never summed), and per-batch results (`invalid_entry_samples` stripped). The dry run (no `--execute`) reports `mode` (`plaintext` / `pre_hashed`), the row counts, `batch_count` and the session plan — counts only, nothing sent.
+
+**PII discipline**: the audit log records only `{audience_id, schema, row_count, batch_count, pre_hashed, expanded_rows}` — never the plaintext or hashed values (nor in errors or the dry-run preview). Documented in `services/audience.rs::users_mutate`.
+
+**Pre-hashed vendor list** (header `EMAIL_SHA256,PHONE_SHA256,…` auto-skipped):
+```bash
+apb audience users-add --id <audience_id> --pre-hashed \
+  --schema EMAIL,PHONE,PHONE,PHONE,PHONE,PHONE,PHONE,PHONE --data-file vendor.csv            # dry run: counts
+apb audience users-add --id <audience_id> --pre-hashed \
+  --schema EMAIL,PHONE,PHONE,PHONE,PHONE,PHONE,PHONE,PHONE --data-file vendor.csv --execute
+```
 
 **Closed-loop workflow with leadgen** (S005 + S006):
 ```bash
@@ -1340,10 +1355,10 @@ Working data file example at `docs/examples/audience-users-spec.csv`.
 Remove hashed PII from a customer-list audience. Same data-file shape as `users-add`; uses Meta's `DELETE /{audience_id}/users?payload=<json>` path.
 
 ```
-apb audience users-remove --id <audience_id> --schema <CSV> --data-file <path> [--format csv|json] [--skip-header] [--execute] [--json]
+apb audience users-remove --id <audience_id> --schema <CSV> --data-file <path> [--format csv|json] [--skip-header] [--pre-hashed] [--execute] [--json]
 ```
 
-Same scope and hashing rules as `users-add`. Useful for honoring opt-out / unsubscribe requests at scale.
+Same scope, hashing, `--pre-hashed` and repeated-column rules as `users-add`. One DELETE per batch (no upload session); stops at the first failed batch (non-zero exit), and `num_received` is the sum over batches. Useful for honoring opt-out / unsubscribe requests at scale.
 
 ---
 

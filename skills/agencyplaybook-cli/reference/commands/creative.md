@@ -1,6 +1,6 @@
 # `apb creative` — Command Reference
 
-18 commands. Auto-generated from the apb binary on 2026-12-08.
+18 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb creative asset-audit`
 

@@ -1,6 +1,6 @@
 # `apb audience` — Command Reference
 
-8 commands. Auto-generated from the apb binary on 2026-12-08.
+8 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb audience create`
 
@@ -55,8 +55,8 @@ Create a lookalike audience
 | `--ratio` | `<RATIO>` |  |
 | `--name` | `<NAME>` |  |
 | `--account` | `<ACCOUNT>` |  |
-| `--starting-ratio` | `<STARTING_RATIO>` | Lower bound of a lookalike *range* (e.g. `0.01`); paired with --ratio as the upper bound |
-| `--lookalike-type` | `<LOOKALIKE_TYPE>` | `similarity` (default) or `reach` |
+| `--starting-ratio` | `<STARTING_RATIO>` | Lower bound of a lookalike *range* (e.g. `0.01`); paired with --ratio as the upper bound (needs 0.01 <= starting-ratio < ratio). Sends `type: custom_ratio` |
+| `--lookalike-type` | `<LOOKALIKE_TYPE>` | `similarity` (default), `reach`, or `custom_ratio` (a range; implied by --starting-ratio, any other type with it fails) |
 | `--is-financial-service` |  | Mark the lookalike as a financial-services audience (regulated verticals) |
 | `--json` |  | Output as JSON |
 | `--execute` |  | Apply changes (opposite of dry-run) |
@@ -202,17 +202,18 @@ apb audience share --id <ID> --plan <PATH>
 
 ### `apb audience users-add`
 
-Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally before transmit. Requires `write:audience-data` (Professional+)
+Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally before transmit; with --pre-hashed the file already holds SHA-256 digests (sent unchanged). All batches go in ONE Meta upload session; the upload stops at the first failed batch (non-zero exit). Requires `write:audience-data` (Professional+)
 
 **Scope:** `write:audience-data` · **Min tier:** professional · **Write op** (requires `--execute`)
 
 | Flag | Value | Description |
 |---|---|---|
 | `--id` | `<ID>` |  |
-| `--schema` | `<SCHEMA>` | Comma-separated Meta schema field codes: EMAIL, PHONE, FN, LN, DOBY, DOBM, DOBD, GEN, CT, ST, ZIP, COUNTRY, MADID, EXTERN_ID, plus LTV / VALUE (value-based audiences — numeric, sent unhashed) |
+| `--schema` | `<SCHEMA>` | Comma-separated Meta schema field codes: EMAIL, PHONE, FN, LN, DOBY, DOBM, DOBD, GEN, CT, ST, ZIP, COUNTRY, MADID, EXTERN_ID, plus LTV / VALUE (value-based audiences — numeric, sent unhashed). ONE code may repeat (e.g. EMAIL,PHONE,PHONE): each row expands into one row per non-blank value of it |
 | `--data-file` | `<DATA_FILE>` | Path to data file (CSV or JSON). One row per user; column count must match schema length |
 | `--format` | `<FORMAT>` | `csv` (default — RFC 4180) or `json` (array of arrays) [default: csv] |
-| `--skip-header` |  | Skip the first row of CSV (treat as header). Auto-detected when the first row matches the schema field codes |
+| `--skip-header` |  | Skip the first row of CSV (treat as header). Auto-detected when the first row matches the schema field codes (also as `<CODE>_SHA256`, `<CODE>_HASH` or `SHA256_<CODE>`) |
+| `--pre-hashed` |  | The data file already holds SHA-256 hex digests (e.g. a vendor list). Each identifier must be 64 hex chars or blank; values are sent unchanged, never re-hashed |
 | `--json` |  | Output as JSON |
 | `--execute` |  | Apply changes (opposite of dry-run) |
 | `--dry-run` |  | Preview only, do not mutate |
@@ -236,7 +237,7 @@ apb audience users-add --execute --id <ID> --schema <SCHEMA>
 
 ### `apb audience users-remove`
 
-Remove hashed PII from a customer-list audience. Same data-file shape as users-add. Requires `write:audience-data` (Professional+)
+Remove hashed PII from a customer-list audience. Same data-file shape (and --pre-hashed / repeated-code handling) as users-add; one DELETE per batch, stops at the first failure. Requires `write:audience-data` (Professional+)
 
 **Scope:** `write:audience-data` · **Min tier:** professional · **Write op** (requires `--execute`)
 
@@ -247,6 +248,7 @@ Remove hashed PII from a customer-list audience. Same data-file shape as users-a
 | `--data-file` | `<DATA_FILE>` |  |
 | `--format` | `<FORMAT>` | [default: csv] |
 | `--skip-header` |  |  |
+| `--pre-hashed` |  | The data file already holds SHA-256 hex digests (sent unchanged) |
 | `--json` |  | Output as JSON |
 | `--execute` |  | Apply changes (opposite of dry-run) |
 | `--dry-run` |  | Preview only, do not mutate |

@@ -8,7 +8,7 @@ description: |
 
 # AgencyPlaybook CLI Skill
 
-This skill packages working knowledge of every `apb` command. Generated on 2026-12-08 from the live binary — 279 commands across 42 domains.
+This skill packages working knowledge of every `apb` command. Generated on 2026-12-11 from the live binary — 279 commands across 42 domains.
 
 ## Routing
 

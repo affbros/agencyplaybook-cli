@@ -1,6 +1,6 @@
 # `apb catalog` — Command Reference
 
-10 commands. Auto-generated from the apb binary on 2026-12-08.
+10 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb catalog create`
 

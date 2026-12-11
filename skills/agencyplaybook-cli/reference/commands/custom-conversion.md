@@ -1,6 +1,6 @@
 # `apb custom-conversion` — Command Reference
 
-5 commands. Auto-generated from the apb binary on 2026-12-08.
+5 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb custom-conversion create`
 

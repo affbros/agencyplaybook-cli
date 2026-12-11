@@ -1,6 +1,6 @@
 # `apb pixel` — Command Reference
 
-19 commands. Auto-generated from the apb binary on 2026-12-08.
+19 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb pixel audience-create`
 

@@ -91,7 +91,7 @@ apb leadgen leads-export --form-id 1234567890 --output leads.csv
 #    order), e.g. just the email column → leads-emails.csv. Then hash & upload:
 apb audience users-add --id 9876543210 --schema EMAIL --data-file leads-emails.csv --execute
 
-# PII discipline: apb logs only {audience_id, schema, row_count, batch_count}.
+# PII discipline: apb logs only {audience_id, schema, row_count, batch_count, pre_hashed, expanded_rows}.
 # Never the email/phone values.
 ```
 
@@ -123,19 +123,43 @@ apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file li
 #    ↑ dry run: row_count + batch_count, nothing sent. Then:
 apb audience users-add --id 1234567890 --schema EMAIL,PHONE,FN,LN --data-file list.csv --execute
 
-# 3. Check the result: each entry in batches[] carries Meta's num_received and
-#    num_invalid_entries (a failed batch shows an `error` instead — the others still ran).
-#    Matching takes a while; then read the size:
+# 3. Check the result: num_received / num_invalid_entries come from the LAST batch
+#    (all batches run in one Meta upload session, whose counts are cumulative). A failed
+#    batch STOPS the upload: success=false, failed_at_batch, non-zero exit; later batches
+#    are not sent. Matching takes a while; then read the size:
 apb audience get --id 1234567890
 #    approximate_count_lower_bound / _upper_bound. A lookalike needs ~100 matched people.
 
 # 4. Seed a lookalike from it
 apb audience create-lookalike --source 1234567890 --ratio 0.01 --execute
+
+# 4b. Or lookalike RANGES: --starting-ratio implies type custom_ratio (needs
+#     0.01 <= starting-ratio < ratio; --lookalike-type similarity with it fails)
+apb audience create-lookalike --source 1234567890 --starting-ratio 0.01 --ratio 0.03 --name "LAL 1-3%" --execute
+apb audience create-lookalike --source 1234567890 --starting-ratio 0.03 --ratio 0.05 --name "LAL 3-5%" --execute
 ```
 
-What apb does with the data: values are normalized and **SHA-256 hashed locally** (LTV/VALUE
-columns are numeric and sent unhashed), sent in batches of 10,000 rows, and plaintext never leaves
-the machine or reaches a log — logs carry only `{audience_id, schema, row_count, batch_count}`.
+**Already-hashed list** (vendor file of SHA-256 digests, e.g. header
+`EMAIL_SHA256,PHONE_SHA256,PHONE_SHA256` — auto-skipped):
+
+```bash
+apb audience users-add --id 1234567890 --pre-hashed \
+  --schema EMAIL,PHONE,PHONE --data-file vendor.csv          # dry run: input/expanded/skipped rows + batches
+apb audience users-add --id 1234567890 --pre-hashed \
+  --schema EMAIL,PHONE,PHONE --data-file vendor.csv --execute
+```
+
+- `--pre-hashed`: digests are sent unchanged (64 hex or blank; hash-of-empty = blank). A bad
+  cell fails naming its row + field code only. Without the flag, a column that is all digests
+  fails ("looks already SHA-256-hashed; pass --pre-hashed") — never upload hash-of-hash.
+- A repeated code (`PHONE,PHONE`) expands each person into one row per distinct phone; only
+  ONE code may repeat.
+
+What apb does with the data: values are normalized and **SHA-256 hashed locally** (or, with
+`--pre-hashed`, validated and sent as-is; LTV/VALUE columns are numeric and sent unhashed), sent
+in batches of 10,000 rows inside one upload session, and plaintext never leaves the machine or
+reaches a log — logs carry only `{audience_id, schema, row_count, batch_count, pre_hashed,
+expanded_rows}`.
 Rule-based audiences are different: `--rule` / `--engagement-source` make a WEBSITE/ENGAGEMENT
 audience and **no subtype is sent** (Meta v26+ rejects it); a contradictory `--subtype` (e.g.
 `CUSTOM` with `--rule`) fails before anything is sent.

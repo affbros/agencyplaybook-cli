@@ -1,6 +1,6 @@
 # `apb adset` — Command Reference
 
-8 commands. Auto-generated from the apb binary on 2026-12-08.
+8 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb adset create`
 

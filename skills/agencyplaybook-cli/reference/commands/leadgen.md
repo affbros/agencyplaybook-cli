@@ -1,6 +1,6 @@
 # `apb leadgen` — Command Reference
 
-6 commands. Auto-generated from the apb binary on 2026-12-08.
+6 commands. Auto-generated from the apb binary on 2026-12-11.
 
 ### `apb leadgen ad-create`
 
