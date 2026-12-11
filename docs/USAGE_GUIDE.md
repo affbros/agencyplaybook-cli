@@ -896,6 +896,24 @@ machine and logs carry only counts. Rule-based audiences (`--rule` /
 `--engagement-source`) send no `subtype` — Meta v26+ rejects it — and a contradictory
 `--subtype` fails before any request.
 
+**Rename, re-describe or delete an audience** (apb 0.6.5+; both need `write:campaigns`):
+
+```bash
+# Rename + describe — dry run first (no network call), then execute; the output reads the audience back.
+apb audience update --id 1234567890 --name "Customers - Lifetime" --description "CRM export, all-time"
+apb audience update --id 1234567890 --name "Customers - Lifetime" --description "CRM export, all-time" --execute
+
+# Clear the description (an empty --name is rejected: Meta requires a name)
+apb audience update --id 1234567890 --description "" --execute
+
+# Delete — irreversible. Lookalikes built from it stop updating; ad sets using it lose it.
+apb audience delete --id 1234567890 --confirm-destructive            # preview: names the audience + size
+apb audience delete --id 1234567890 --execute --confirm-destructive
+```
+
+`audience delete` without `--confirm-destructive` fails before any request (exit 2).
+Retention, rule and lookalike-spec changes are not covered by `audience update`.
+
 ### Agency cross-channel portfolio (BYO token, Agency tier)
 
 Run the cross-channel agency portfolio from the CLI — every client ad account

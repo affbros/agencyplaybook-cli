@@ -1294,6 +1294,44 @@ apb audience share --id <audience_id> --account <act_…|numeric> [--execute] [-
 
 Share a custom audience with another ad account (`POST /{audience_id}/adaccounts`). Both accounts must be in the same Business Manager. Requires `write:audience-data` (Professional+). The `--account` value is normalized to `act_`-prefixed form.
 
+### `audience update` (WRITE)
+
+```
+apb audience update --id <audience_id> [--name <name>] [--description <text>] [--execute] [--json]
+```
+
+Rename and/or re-describe a custom audience (`POST /{audience_id}` with only the fields given). Requires `write:campaigns` (Professional+), the same scope as `audience create`. apb 0.6.5+.
+
+| Flag | Type | Notes |
+|------|------|-------|
+| `--id` | string | Audience ID (required). |
+| `--name` | string | New name. An empty `--name ""` is rejected before any request (Meta requires a name). |
+| `--description` | string | New description. `--description ""` is sent as an empty string and **clears** the description. |
+
+At least one of `--name` / `--description` is required; neither fails before any request, naming both flags. Without `--execute` (or with any gate closed) it prints a dry-run preview `{dry_run, audience_id, changes, blocked_reasons}` and makes **no** network call. With `--execute` it sends the POST, then reads the audience back (uncached) and prints `{updated: true, audience_id, changes, audience: {id, name, description}}`. Meta can return the previous value for a moment after the write, so apb re-reads up to 3 times, 1 s apart; if the readback still differs it adds `warnings: [{code: "readback_lagging"}]` (the update itself succeeded — re-check with `audience get`). A failed readback is reported as `readback_error`, not as a failure.
+
+Retention, rule, opt-out link, customer-file source and lookalike specs are not editable with this command.
+
+```bash
+apb audience update --id 23850000000000001 --name "Customers - Lifetime" --description "CRM export, all-time" --execute
+apb audience update --id 23850000000000001 --description "" --execute   # clear the description
+```
+
+### `audience delete` (WRITE, IRREVERSIBLE)
+
+```
+apb audience delete --id <audience_id> --execute --confirm-destructive [--json]
+```
+
+Hard-deletes via `DELETE /{audience_id}`. Requires `write:campaigns` and `--confirm-destructive` (gate 5) — without it the command fails before any request. Terminal: **lookalikes built from a deleted source audience stop updating, and ad sets using the audience lose it** (check `apb adset list` / targeting first). apb 0.6.5+.
+
+With the write gate closed (no `--execute`, or `READ_ONLY` / `ALLOW_WRITES` / `APB_ALLOW_MUTATIONS` not open) it prints a preview `{dry_run: true, audience_id, action: "audience.delete", destructive: true, audience: {id, name, subtype, approximate_count_lower_bound, approximate_count_upper_bound}, blocked_reasons}` — a read-only GET so you can see what would be deleted. If that read fails the preview still returns, with `audience: null` and `audience_read_error`. With `--execute` and a closed gate it exits 4 (`WriteBlocked`). Executed: `{deleted: true, audience_id, result}`.
+
+```bash
+apb audience delete --id 23850000000000001 --confirm-destructive            # preview (names the audience)
+apb audience delete --id 23850000000000001 --execute --confirm-destructive  # delete
+```
+
 ### `audience users-add` (WRITE PII — Sprint 006)
 
 Upload hashed PII to a customer-list audience. Plaintext rows from `--data-file` are normalized + SHA-256 hashed locally **before transmit** — Meta never receives plaintext. With `--pre-hashed` the file already holds SHA-256 digests (e.g. a vendor list) and they are sent unchanged.

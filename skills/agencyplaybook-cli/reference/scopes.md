@@ -290,7 +290,7 @@ A command above your tier returns `403 insufficient_scope` (CLI exit 3).
 
 - `apb budget simulate`
 
-### `write:campaigns` (52 commands)
+### `write:campaigns` (54 commands)
 
 - `apb ad create`
 - `apb ad create-multi`
@@ -305,6 +305,8 @@ A command above your tier returns `403 insufficient_scope` (CLI exit 3).
 - `apb adset update-targeting`
 - `apb audience create`
 - `apb audience create-lookalike`
+- `apb audience delete`
+- `apb audience update`
 - `apb campaign budget-schedule create`
 - `apb campaign compose`
 - `apb campaign compose-from-spec`

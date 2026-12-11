@@ -164,6 +164,24 @@ Rule-based audiences are different: `--rule` / `--engagement-source` make a WEBS
 audience and **no subtype is sent** (Meta v26+ rejects it); a contradictory `--subtype` (e.g.
 `CUSTOM` with `--rule`) fails before anything is sent.
 
+**Rename, re-describe or delete an audience** (apb 0.6.5+, `write:campaigns`):
+
+```bash
+# Dry run first (no network call), then --execute; the executed output reads the audience back
+apb audience update --id 1234567890 --name "Customers - Lifetime" --description "CRM export, all-time"
+apb audience update --id 1234567890 --name "Customers - Lifetime" --description "CRM export, all-time" --execute
+apb audience update --id 1234567890 --description "" --execute     # clears the description
+
+# Delete is IRREVERSIBLE: lookalikes built from it stop updating, ad sets using it lose it.
+apb audience delete --id 1234567890 --confirm-destructive            # preview: names the audience + size
+apb audience delete --id 1234567890 --execute --confirm-destructive
+```
+
+- `audience update` needs at least one of `--name` / `--description`; an empty `--name` is
+  rejected (Meta requires a name). Retention, rule and lookalike specs are not editable here.
+- `audience delete` without `--confirm-destructive` fails before any request. Show the user the
+  preview (name, subtype, size) and get an explicit go-ahead before `--execute`.
+
 ## 8. Full-stack compose (campaign + adsets + creatives + ads in one shot)
 
 ```bash
