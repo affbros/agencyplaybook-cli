@@ -6,6 +6,20 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This file is
 
 ## [Unreleased]
 
+## [0.6.4] — 2026-12-11 (pre-hashed customer lists + lookalike ranges)
+
+No CLI command was added or removed (279 leaf commands across 42 domains). New flag: `--pre-hashed` on `audience users-add` / `users-remove`.
+
+### Fixed
+- **Lookalike ranges work on Meta v27.** `apb audience create-lookalike --starting-ratio 0.01 --ratio 0.03` (and `POST /api/v1/audiences/lookalike` with `starting_ratio`) now sends `lookalike_spec.type = custom_ratio` — previously `similarity`, which Meta rejects with `(#2654) Invalid Lookalike Starting Ratio`. An explicit `--lookalike-type` other than `custom_ratio` together with `--starting-ratio` fails naming both, and `0.01 <= starting-ratio < ratio` is checked before any request. Single-ratio lookalikes are unchanged (`similarity`). The dry-run preview shows the type that will be sent.
+- **Customer-list uploads run in one Meta upload session and stop on failure.** `audience users-add` wraps all batches in one session (`session_id`, `batch_seq`, `last_batch_flag`, `estimated_num_total`). A failed batch now stops the upload (later batches are not sent) and reports `success: false` + `failed_at_batch` with a non-zero exit — previously later batches kept going. `num_received` / `num_invalid_entries` are the last batch's values (Meta's cumulative session total), never summed. Meta's `invalid_entry_samples` are stripped from per-batch results. `users-remove` keeps one DELETE per batch and also stops at the first failure.
+
+### Added
+- **`--pre-hashed`** on `audience users-add` / `users-remove` (API body `pre_hashed: true`): upload lists that are already SHA-256-hashed (vendor files). Each identifier must be 64 hex characters or blank (the hash of the empty string counts as blank); values are sent unchanged, never re-hashed. A bad value fails naming the row number and field code only — never the value.
+- **Double-hash guard:** without `--pre-hashed`, a column whose every non-blank value already looks like a SHA-256 digest fails ("looks already SHA-256-hashed; pass --pre-hashed") instead of uploading hash-of-hash.
+- **Repeated schema columns:** one field code may repeat (`--schema EMAIL,PHONE,PHONE,PHONE`); each row expands into one row per distinct non-blank value of it, and Meta receives the code once. Rows with no identifier are skipped and counted. Results report `input_rows`, `expanded_rows`, `skipped_rows`, `batches_sent`.
+- **Vendor CSV headers** `<CODE>_SHA256` / `<CODE>_HASH` / `SHA256_<CODE>` are auto-detected and skipped.
+
 ## [0.6.3] — 2026-12-08 (custom audiences on Meta v26/v27)
 
 No CLI command was added or removed (279 leaf commands across 42 domains).
