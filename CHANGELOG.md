@@ -6,6 +6,14 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). This file is
 
 ## [Unreleased]
 
+## [0.6.5] — 2026-12-11 (rename, re-describe and delete custom audiences)
+
+Two commands added: 281 leaf commands across 42 domains.
+
+### Added
+- **`apb audience update --id <ID> [--name <TEXT>] [--description <TEXT>]`** (API `PATCH /api/v1/audiences/:id`): rename and/or re-describe a custom audience. Only the fields given are sent (`POST /{audience_id}`); at least one is required, an empty `--name` is rejected (Meta requires a name), and `--description ""` clears the description. The dry run makes no network call; after `--execute` the audience is read back uncached (`id`, `name`, `description`) — Meta can serve the old value for a moment, so the readback is retried up to 3 times and flagged `readback_lagging` if it never catches up. Scope `write:campaigns`.
+- **`apb audience delete --id <ID> --execute --confirm-destructive`** (API `DELETE /api/v1/audiences/:id?execute=&confirm_destructive=`): hard-delete a custom audience (`DELETE /{audience_id}`). Irreversible — lookalikes built from it stop updating and ad sets using it lose it. `--confirm-destructive` is required; without `--execute` the preview reads the audience (name, subtype, approximate size) so you can see what would be deleted. Scope `write:campaigns`.
+
 ## [0.6.4] — 2026-12-11 (pre-hashed customer lists + lookalike ranges)
 
 No CLI command was added or removed (279 leaf commands across 42 domains). New flag: `--pre-hashed` on `audience users-add` / `users-remove`.
